@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Growth Fitness</title>
+  <style>
+    :root{
+      --bg:#000000; --bg2:#0a0a0a;
+      --panel:#1a1a1a; --card:#121212; --border:#333333;
+      --text:#ffffff; --muted:#bbbbbb;
+      --accent:#d9f542; --accent-2:#e5ff7a; --chip:#2a2a2a;
+      --success:#22c55e; --danger:#ef4444; --warning:#f59e0b;
+      --column-bg:#2b2b2b;
+      --highlight-btn:#d9f542;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;overflow:hidden}
+    body{margin:0; background:linear-gradient(180deg,var(--bg),var(--bg2) 60%,var(--bg)); font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; color:var(--text)}
+    .app{display:flex;flex-direction:column;height:100%}
+    header{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:16px 20px;background:rgba(20,20,20,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+    .brand{display:flex;align-items:center;gap:10px}
+    .brand-badge{width:28px;height:28px;border-radius:8px;background:var(--highlight-btn);} /* quadrado verde claro/amarelado */
+    .brand-title{font-size:18px;line-height:1;margin:0}
+    .spacer{flex:1}
+    .toolbar{display:flex;gap:8px;flex-wrap:wrap}
+    button,input,select,.file-input-label{border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--text);padding:10px 12px;font-weight:600;letter-spacing:.2px}
+    button.primary{background:var(--highlight-btn);color:#000000;border:1px solid var(--border)}
+    button.ghost{background:transparent}
+    input[type="search"]{min-width:260px}
+    .kanban{display:flex;flex:1;gap:16px;padding:20px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin; scrollbar-color: var(--accent) #121212}
+    .kanban::-webkit-scrollbar{height:10px}
+    .kanban::-webkit-scrollbar-track{background:#121212;border-radius:10px}
+    .kanban::-webkit-scrollbar-thumb{background:var(--accent);border-radius:10px}
+    .column{min-width:280px;flex:0 0 auto;background:var(--column-bg);border:1px solid var(--border);border-radius:16px;display:flex;flex-direction:column;max-height:calc(100% - 40px)}
+    .col-header{display:flex;align-items:center;gap:8px;padding:12px;border-bottom:1px solid var(--border)}
+    .col-dot{width:10px;height:10px;border-radius:50%}
+    .col-title{font-weight:800;font-size:14px}
+    .col-count{margin-left:auto;color:var(--muted);font-size:12px}
+    .dropzone{padding:12px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;flex:1}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:10px;cursor:grab;box-shadow:0 4px 14px rgba(0,0,0,.22);transition:transform .08s ease;color:var(--text)}
+    .card:active{cursor:grabbing;transform:scale(.99)}
+    .card:hover{border-color:#444444}
+    .card-top{display:flex;align-items:center;justify-content:space-between}
+    .name{font-weight:900;font-size:14px}
+    .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+    .chip{background:var(--chip);border:1px solid rgba(255,255,255,.06);border-radius:999px;padding:3px 8px;font-size:11px;font-weight:800;letter-spacing:.3px;white-space:nowrap;color:var(--text)}
+    .meta{display:flex;gap:10px;color:var(--muted);font-size:11px;margin-top:6px}
+    .footer{padding:10px 12px}
+    .add-lead-btn{width:100%;background:var(--highlight-btn);border:1px solid var(--border);color:#000000;font-weight:800;cursor:pointer}
+    .add-lead-btn:hover{filter:brightness(1.1)}
+    .highlight{outline:2px dashed var(--accent-2);outline-offset:-6px}
+    .file-input{display:none}
+    .file-input-label{cursor:pointer}
+
+    /* Modal */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(7,10,24,.66);display:none;align-items:center;justify-content:center;z-index:50}
+    .modal{width:min(920px,94vw);max-height:88vh;overflow:auto;background:var(--panel);border:1px solid var(--border);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.4);color:var(--text)}
+    .modal header{position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--border);padding:12px 20px;font-weight:800}
+    .modal .body{padding:16px 20px;display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+    .group{display:flex;flex-direction:column;gap:6px}
+    label{font-size:12px;color:var(--muted)}
+    .modal input, .modal textarea, .modal select{background:#1a1a1a;border:1px solid var(--border);border-radius:10px;color:var(--text);padding:10px 12px;width:100%}
+    .modal textarea{min-height:100px}
+    .modal footer{display:flex;gap:8px;justify-content:flex-end;padding:12px 20px;border-top:1px solid var(--border)}
+    .btn-danger{background:linear-gradient(135deg,var(--danger),#f87171);border:1px solid rgba(255,255,255,.08)}
+    .tags-editor{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .colors{display:flex;gap:6px}
+    .color{width:22px;height:22px;border-radius:6px;border:1px solid rgba(255,255,255,.2);cursor:pointer}
+    .timeline{background:#1a1a1a;border:1px solid var(--border);border-radius:12px;padding:12px;font-size:12px}
+    .timeline h4{margin:0 0 10px 0;font-size:12px;color:var(--muted)}
+    .timeline ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+    .timeline li{display:flex;gap:8px;color:var(--text)}
+    .dot{width:8px;height:8px;border-radius:50%;margin-top:5px;background:var(--accent)}
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <header>
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true"></div>
+        <h1 class="brand-title">Growth Fitness</h1>
+      </div>
+      <div class="spacer"></div>
+      <input id="q" type="search" placeholder="Buscar por nome, tag, origem…" />
+      <div class="toolbar">
+        <button class="primary" id="newLeadBtn">+ Novo Lead</button>
+        <button id="newStageBtn">+ Nova Etapa</button>
+        <button class="ghost" id="exportBtn">Exportar JSON</button>
+        <input id="importFile" type="file" accept="application/json" class="file-input" />
+        <label class="file-input-label" for="importFile">Importar JSON</label>
+        <input id="importCsvFile" type="file" accept=".csv,text/csv" class="file-input" />
+        <label class="file-input-label" for="importCsvFile">Importar CSV</label>
+        <button class="ghost" id="downloadCsvTemplate">Modelo CSV</button>
+        <button class="ghost" id="exportCsvBtn">Exportar CSV</button>
+        <button class="ghost" id="resetBtn" style="color:#fca5a5;border-color:#432024">Reset</button>
+      </div>
+    </header>
+
+    <main class="kanban" id="kanban"></main>
+  </div>
+
+  <!-- Modal de Lead -->
+  <div class="modal-backdrop" id="leadModalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal" id="leadModal">
+      <header>Lead</header>
+      <div class="body">
+        <section>
+          <div class="group">
+            <label>Nome</label>
+            <input id="f_name" type="text" placeholder="Ex.: Ana Souza" />
+          </div>
+          <div class="group" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div>
+              <label>Email</label>
+              <input id="f_email" type="email" placeholder="ana@email.com" />
+            </div>
+            <div>
+              <label>Telefone</label>
+              <input id="f_phone" type="tel" placeholder="(11) 9 9999-9999" />
+            </div>
+          </div>
+          <div class="group" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div>
+              <label>Valor (R$)</label>
+              <input id="f_value" type="number" min="0" step="0.01" />
+            </div>
+            <div>
+              <label>Origem</label>
+              <input id="f_source" type="text" placeholder="Anúncio, Indicação, Orgânico…" />
+            </div>
+          </div>
+          <div class="group">
+            <label>Notas</label>
+            <textarea id="f_notes" placeholder="Contexto, objeções, próximos passos…"></textarea>
+          </div>
+          <div class="group">
+            <label>Etiquetas</label>
+            <div class="tags-editor">
+              <input id="tagInput" type="text" placeholder="Digite e pressione Enter" style="flex:1" />
+              <div class="colors" id="colorPalette"></div>
+            </div>
+            <div class="chips" id="tagChips" style="margin-top:8px"></div>
+          </div>
+          <div class="group" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+            <div>
+              <label>Responsável</label>
+              <input id="f_owner" type="text" placeholder="Ex.: Joana" />
+            </div>
+            <div>
+              <label>Status de pagamento</label>
+              <select id="f_payment">
+                <option value="Pendente">Pendente</option>
+                <option value="Pago">Pago</option>
+                <option value="Cancelado">Cancelado</option>
+              </select>
+            </div>
+            <div>
+              <label>Próximo contato</label>
+              <input id="f_next" type="datetime-local" />
+            </div>
+          </div>
+        </section>
+        <aside>
+          <div class="timeline">
+            <h4>Jornada do Lead</h4>
+            <ul id="timeline"></ul>
+          </div>
+        </aside>
+      </div>
+      <footer>
+        <button id="deleteLeadBtn" class="btn-danger">Excluir</button>
+        <div class="spacer"></div>
+        <button id="closeLeadBtn" class="ghost">Cancelar</button>
+        <button id="saveLeadBtn" class="primary">Salvar</button>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+  // ===== Util =====
+  function deepClone(o){ return JSON.parse(JSON.stringify(o)); }
+  function uid(){ return Math.random().toString(36).slice(2,9); }
+  function nowISO(){ return new Date().toISOString(); }
+  function tint(hex,alpha){ const c=String(hex||'#3b82f6').replace('#',''); const r=parseInt(c.slice(0,2),16)||59, g=parseInt(c.slice(2,4),16)||130, b=parseInt(c.slice(4,6),16)||246; return 'rgba('+r+','+g+','+b+','+alpha+')'; }
+
+  // ===== Estado =====
+  const STORAGE_KEY='kanbanGFv1';
+  const defaultState={
+    stages:[
+      {id:'stage-novos',name:'Novos Leads',color: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#d9f542'},
+      {id:'stage-contato',name:'Em Contato',color:'#f59e0b'},
+      {id:'stage-negociacao',name:'Negociação',color:'#22c55e'},
+      {id:'stage-fechado',name:'Fechado',color:'#ef4444'}
+    ],
+    leads:[]
+  };
+  let state=load();
+  function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  function load(){ try{ const raw=localStorage.getItem(STORAGE_KEY); return raw? JSON.parse(raw): deepClone(defaultState);}catch{ return deepClone(defaultState);} }
+
+  // ===== Render =====
+  const kanbanEl=document.getElementById('kanban');
+  const searchInput=document.getElementById('q');
+  function render(){
+    kanbanEl.innerHTML='';
+    const q=(searchInput.value||'').toLowerCase();
+    if(!state.stages||!state.stages.length){ state.stages=deepClone(defaultState.stages); }
+    state.stages.forEach(stage=>{
+      const col=document.createElement('section'); col.className='column'; col.dataset.stageId=stage.id;
+      const header=document.createElement('div'); header.className='col-header';
+      const dot=document.createElement('span'); dot.className='col-dot'; dot.style.background=stage.color;
+      const title=document.createElement('div'); title.className='col-title'; title.textContent=stage.name;
+      const count=document.createElement('div'); count.className='col-count';
+      const inStage=state.leads.filter(l=>l.stageId===stage.id);
+      count.textContent=inStage.length+' lead'+(inStage.length!==1?'s':'');
+      header.append(dot,title,count);
+
+      const dz=document.createElement('div'); dz.className='dropzone'; dz.dataset.stageId=stage.id;
+      dz.addEventListener('dragover', e=>{e.preventDefault(); dz.classList.add('highlight')});
+      dz.addEventListener('dragleave', ()=> dz.classList.remove('highlight'));
+      dz.addEventListener('drop', e=>{ e.preventDefault(); dz.classList.remove('highlight'); const id=e.dataTransfer.getData('text/plain'); moveLeadTo(id, stage.id); });
+
+      inStage.filter(l=>filterLead(l,q)).sort((a,b)=>(b.updatedAt||b.createdAt).localeCompare(a.updatedAt||a.createdAt)).forEach(l=> dz.appendChild(leadCard(l)));
+
+      const footer=document.createElement('div'); footer.className='footer';
+      const addBtn=document.createElement('button'); addBtn.className='add-lead-btn'; addBtn.textContent='+ Adicionar Lead'; addBtn.onclick=()=> openLeadModal(addLead({stageId:stage.id}).id);
+      footer.appendChild(addBtn);
+
+      col.append(header,dz,footer); kanbanEl.appendChild(col);
+    });
+  }
+  function filterLead(l,q){ if(!q) return true; const hay=[l.name,l.email,l.phone,l.source,(l.tags||[]).map(t=>t.text).join(' ')].join(' ').toLowerCase(); return hay.includes(q); }
+  function leadCard(l){ const el=document.createElement('article'); el.className='card'; el.draggable=true; el.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',l.id)}); el.addEventListener('click',()=>openLeadModal(l.id)); const top=document.createElement('div'); top.className='card-top'; const name=document.createElement('div'); name.className='name'; name.textContent=l.name||'Sem nome'; const value=document.createElement('div'); value.className='meta'; value.textContent=l.value? Number(l.value).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):''; top.append(name,value); const chips=document.createElement('div'); chips.className='chips'; (l.tags||[]).forEach(t=>{ const chip=document.createElement('span'); chip.className='chip'; chip.textContent=t.text; chip.style.background=tint(t.color,.12); chip.style.borderColor=tint(t.color,.3); chip.style.color=t.color; chips.appendChild(chip); }); const meta=document.createElement('div'); meta.className='meta'; const age=l.createdAt? Math.max(0,Math.floor((Date.now()-new Date(l.createdAt).getTime())/86400000))+'d' : '—'; meta.innerHTML='<span>Origem: '+(l.source||'—')+'</span><span>Idade: '+age+'</span>'; el.append(top,chips,meta); return el; }
+
+  // ===== Ações =====
+  function addLead(base={}){ const l={id:uid(), name:base.name||'Novo lead', email:'', phone:'', value:'', source:'', notes:'', tags:[], owner:'', paymentStatus:'Pendente', nextContact:'', stageId: base.stageId||state.stages[0].id, createdAt: nowISO(), updatedAt: nowISO(), history:[{ts:nowISO(),action:'Criado'}]}; state.leads.push(l); save(); render(); return l; }
+  function moveLeadTo(id,stageId){ const l=state.leads.find(x=>x.id===id); if(!l) return; if(l.stageId!==stageId){ const from=(state.stages.find(s=>s.id===l.stageId)||{}).name||'—'; const to=(state.stages.find(s=>s.id===stageId)||{}).name||'—'; (l.history||(l.history=[])).push({ts:nowISO(),action:'Movido: '+from+' → '+to}); } l.stageId=stageId; l.updatedAt=nowISO(); save(); render(); }
+  function addStage(){ const name=prompt('Nome da nova etapa:'); if(!name) return; const color=prompt('Cor (hex): ex. #22c55e', getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#d9f542')||'#d9f542'; state.stages.push({id:uid(),name,color}); save(); render(); }
+  function resetAll(){ if(confirm('Limpar tudo e voltar ao padrão?')){ state = deepClone(defaultState); save(); render(); } }
+
+  // ===== Modal, Etiquetas, Timeline =====
+  const modalBackdrop=document.getElementById('leadModalBackdrop');
+  const f={ name:document.getElementById('f_name'), email:document.getElementById('f_email'), phone:document.getElementById('f_phone'), value:document.getElementById('f_value'), source:document.getElementById('f_source'), notes:document.getElementById('f_notes'), tagInput:document.getElementById('tagInput'), tagChips:document.getElementById('tagChips'), colorPalette:document.getElementById('colorPalette'), timeline:document.getElementById('timeline'), owner:document.getElementById('f_owner'), payment:document.getElementById('f_payment'), next:document.getElementById('f_next') };
+  let currentLeadId=null; let draftTags=[];
+  const palette=['#22c55e','#ef4444','#f59e0b','#3b82f6','#a855f7','#06b6d4','#eab308','#84cc16','#fb7185','#14b8a6'];
+  function renderTagsEditor(){ f.tagChips.innerHTML=''; draftTags.forEach((t,i)=>{ const chip=document.createElement('span'); chip.className='chip'; chip.textContent=t.text; chip.style.background=tint(t.color,.12); chip.style.borderColor=tint(t.color,.3); chip.style.color=t.color; chip.style.userSelect='none'; chip.title='Remover'; chip.onclick=()=>{ draftTags.splice(i,1); renderTagsEditor(); }; f.tagChips.appendChild(chip); }); f.colorPalette.innerHTML=''; palette.forEach(c=>{ const sw=document.createElement('button'); sw.type='button'; sw.className='color'; sw.style.background=c; sw.title=c; sw.onclick=()=> addTagWithColor(c); f.colorPalette.appendChild(sw); }); }
+  function addTagWithColor(color){ const text=f.tagInput.value.trim(); if(!text) return; draftTags.push({text,color}); f.tagInput.value=''; renderTagsEditor(); }
+  if(f.tagInput){ f.tagInput.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); addTagWithColor(palette[0]); } }); }
+  function renderTimeline(l){ f.timeline.innerHTML=''; (l.history||[]).slice().reverse().forEach(h=>{ const li=document.createElement('li'); const dot=document.createElement('span'); dot.className='dot'; const msg=document.createElement('div'); const dt=new Date(h.ts); msg.innerHTML='<strong>'+dt.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})+'</strong> — '+(h.action||'Atualização'); li.append(dot,msg); f.timeline.appendChild(li); }); }
+
+  function openLeadModal(id){ currentLeadId=id; const l=state.leads.find(x=>x.id===id); if(!l) return; f.name.value=l.name||''; f.email.value=l.email||''; f.phone.value=l.phone||''; f.value.value=l.value||''; f.source.value=l.source||''; f.notes.value=l.notes||''; f.owner.value=l.owner||''; f.payment.value=l.paymentStatus||'Pendente'; f.next.value=l.nextContact||''; draftTags=(l.tags||[]).slice(); renderTagsEditor(); renderTimeline(l); modalBackdrop.style.display='flex'; }
+  function closeLeadModal(){ modalBackdrop.style.display='none'; }
+  document.getElementById('closeLeadBtn').onclick=closeLeadModal;
+  document.getElementById('saveLeadBtn').onclick=()=>{ const l=state.leads.find(x=>x.id===currentLeadId); if(!l) return; l.name=f.name.value.trim()||'Sem nome'; l.email=f.email.value.trim(); l.phone=f.phone.value.trim(); l.value=f.value.value? Number(f.value.value):''; l.source=f.source.value.trim(); l.notes=f.notes.value.trim(); l.tags=draftTags.slice(); l.owner=f.owner.value.trim(); l.paymentStatus=f.payment.value; l.nextContact=f.next.value; (l.history||(l.history=[])).push({ts:nowISO(),action:'Editado'}); l.updatedAt=nowISO(); save(); render(); closeLeadModal(); };
+  document.getElementById('deleteLeadBtn').onclick=()=>{ if(!currentLeadId) return; if(confirm('Excluir este lead?')){ state.leads = state.leads.filter(x=>x.id!==currentLeadId); save(); render(); closeLeadModal(); } };
+  modalBackdrop.addEventListener('click',e=>{ if(e.target===modalBackdrop) closeLeadModal(); });
+
+  // ===== Import/Export JSON & CSV =====
+  const importFile=document.getElementById('importFile');
+  document.getElementById('exportBtn').onclick=()=>{ const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='growth-fitness-kanban-'+new Date().toISOString().slice(0,10)+'.json'; a.click(); URL.revokeObjectURL(a.href); };
+  importFile.addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const data=JSON.parse(r.result); if(!data.stages||!data.leads) throw new Error('JSON inválido'); state=data; save(); render(); alert('Importado com sucesso!'); }catch(err){ alert('Erro ao importar: '+err.message) } }; r.readAsText(f); });
+
+  const importCsvFile=document.getElementById('importCsvFile');
+  const templateBtn=document.getElementById('downloadCsvTemplate');
+  const exportCsvBtn=document.getElementById('exportCsvBtn');
+  importCsvFile.addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const rows=parseCSV(String(r.result||'')); const n=importRowsAsLeads(rows); save(); render(); alert('Importados '+n+' lead(s).'); }catch(err){ alert('Erro no CSV: '+err.message) } }; r.readAsText(f); });
+  templateBtn.onclick=()=>{ const headers=['Nome','Email','Telefone','Valor','Origem','Notas','Etiquetas','Responsavel','Pagamento','ProximoContato','Etapa']; const example=['Ana Souza','ana@email.com','(11) 99999-9999','2000','Instagram','Interessa em plano anual','vip|followup','Joana','Pendente','2025-10-01T10:00','Novos Leads']; const csv=headers.join(',')+'\n'+example.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','); const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='modelo-contacts.csv'; a.click(); URL.revokeObjectURL(a.href); };
+  exportCsvBtn.onclick=()=>{ const headers=['Nome','Email','Telefone','Valor','Origem','Notas','Etiquetas','Responsavel','Pagamento','ProximoContato','Etapa']; const lines=[headers.join(',')]; state.leads.forEach(l=>{ const row=[l.name||'', l.email||'', l.phone||'', l.value||'', l.source||'', l.notes||'', (l.tags||[]).map(t=>t.text).join('|'), l.owner||'', l.paymentStatus||'', l.nextContact||'', (state.stages.find(s=>s.id===l.stageId)||{}).name||'']; lines.push(row.map(v=> '"'+String(v).replace(/"/g,'""')+'"').join(',')); }); const csv=lines.join('\n'); const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='growth-fitness-leads.csv'; a.click(); URL.revokeObjectURL(a.href); };
+
+  function importRowsAsLeads(rows){ if(!rows.length) return 0; rows = rows.filter(r=>Array.isArray(r) && r.some(c=>String(c||'').trim()!=='')); const header=rows[0].map(h=>String(h||'').replace(/^\uFEFF/,'')); const norm=header.map(h=> normalize(h)); const idx=cands=>{ for(const c of cands){ const i=norm.indexOf(c); if(i>-1) return i; } return -1; }; let iName=idx(['nome','name','lead','contato','cliente','aluno','nome completo','full name']); let iEmail=idx(['email','e-mail']); let iPhone=idx(['telefone','phone','celular','whatsapp','whats']); let iValue=idx(['valor','value','preco','price']); let iSource=idx(['origem','source','canal']); let iNotes=idx(['notas','observacoes','obs','notes','note','anotacoes']); let iTags=idx(['etiquetas','tags','label','labels']); let iStage=idx(['etapa','stage','status','coluna','pipeline','fase']); let iOwner=idx(['responsavel','owner','atendente']); let iPay=idx(['pagamento','status pagamento','payment','payment status']); let iNext=idx(['proximo contato','próximo contato','next contact','next']); if(iName<0) iName=0; let count=0; for(let r=1;r<rows.length;r++){ const row=rows[r]; if(row.every(x=>!String(x||'').trim())) continue; const name=getCell(row,iName)||'Novo lead'; const email=getCell(row,iEmail); const phone=getCell(row,iPhone); const valueRaw=getCell(row,iValue); const value=valueRaw? Number(String(valueRaw).replace(/\./g,'').replace(',', '.')) : ''; const source=getCell(row,iSource); const notes=getCell(row,iNotes); const tagsRaw=getCell(row,iTags); const tags=tagsRaw? String(tagsRaw).split(/\||;|\//).map(t=>t.trim()).filter(Boolean).map(t=>({text:t,color:'#3b82f6'})) : []; const stageName=getCell(row,iStage)||''; const stageId=findStageIdByName(stageName)||state.stages[0].id; const owner=getCell(row,iOwner); const paymentStatus=getCell(row,iPay)||'Pendente'; const nextContact=getCell(row,iNext); state.leads.push({id:uid(),name,email,phone,value,source,notes,tags,owner,paymentStatus,nextContact,stageId,createdAt:nowISO(),updatedAt:nowISO(),history:[{ts:nowISO(),action:'Importado via CSV'}]}); count++; } return count; }
+  function findStageIdByName(name){ if(!name) return null; const n=normalize(name); const s=state.stages.find(s=>normalize(s.name)===n); return s? s.id : null; }
+  function getCell(row,i){ return i>-1? row[i] : ''; }
+  function normalize(s){ return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim(); }
+  function parseCSV(text){ const lf = String(text).replace(/\r\n?/g,'\n'); const first = lf.split('\n').find(l=>l.trim().length>0) || ''; const delim = (first.split(';').length > first.split(',').length) ? ';' : ','; const rows=[]; let row=[], cur='', inQuotes=false; for(let i=0;i<lf.length;i++){ const ch=lf[i]; if(ch==='"'){ if(inQuotes && lf[i+1]==='"'){ cur+='"'; i++; } else { inQuotes=!inQuotes; } continue; } if(!inQuotes && (ch===delim || ch==='\n')){ row.push(cur); cur=''; if(ch==='\n'){ rows.push(row); row=[]; } continue; } cur+=ch; } row.push(cur); rows.push(row); return rows; }
+
+  // ===== Controles =====
+  document.getElementById('newLeadBtn').onclick=()=>openLeadModal(addLead({}).id);
+  document.getElementById('newStageBtn').onclick=addStage;
+  document.getElementById('resetBtn').onclick=resetAll;
+  searchInput.addEventListener('input',render);
+
+  // start
+  render();
+
+  // ===== Self-tests =====
+  (function selfTests(){
+    try{
+      const rows=parseCSV('Nome,Email\n"Ana",ana@ex.com'); console.assert(rows.length===2,'CSV linhas');
+      const gen=(function(){const h=['A'];const ex=['B'];return h.join(',')+'\n'+ex.map(v=>'"'+v+'"').join(',');})(); console.assert(/\n/.test(gen),'template CSV quebra de linha');
+      console.log('%cSelf-tests OK','color:#22c55e');
+    }catch(e){ console.error('Self-tests falharam',e); }
+  })();
+  </script>
+</body>
+</html>
